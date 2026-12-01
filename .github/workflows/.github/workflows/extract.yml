@@ -1,0 +1,36 @@
+
+name: Extract APK Builder Project
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  extract-project:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Extract ZIP
+        run: |
+          mkdir -p temp
+          unzip -o file_to_apk_builder.zip -d temp
+          find temp -maxdepth 3 -type f
+          if [ -d temp/file_to_apk_builder ]; then
+            cp -r temp/file_to_apk_builder/. .
+          else
+            cp -r temp/. .
+          fi
+          rm -rf temp
+
+      - name: Commit extracted files
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add .
+          git commit -m "Extract APK builder source files" || echo "No changes"
+          git push
